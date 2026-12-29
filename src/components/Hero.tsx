@@ -80,14 +80,30 @@ export default function Hero({ gameStatus, score = 0 }: HeroProps) {
       {!isEnded && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-2 text-sm">
           {[
-            { emoji: "🛡️", label: "Shield", color: "blue" },
-            { emoji: "⏱️", label: "SlowMo", color: "purple" },
-            { emoji: "⚡", label: "Invincible", color: "yellow" },
-            { emoji: "🔥", label: "Laser Beams", color: "orange" },
-          ].map(({ emoji, label, color }) => (
+            {
+              emoji: "🛡️",
+              label: "Shield",
+              card: "from-blue-500/10 to-blue-600/5 border-blue-500/20 hover:border-blue-500/40",
+            },
+            {
+              emoji: "⏱️",
+              label: "SlowMo",
+              card: "from-purple-500/10 to-purple-600/5 border-purple-500/20 hover:border-purple-500/40",
+            },
+            {
+              emoji: "⚡",
+              label: "Invincible",
+              card: "from-yellow-500/10 to-yellow-600/5 border-yellow-500/20 hover:border-yellow-500/40",
+            },
+            {
+              emoji: "🔥",
+              label: "Laser Beams",
+              card: "from-orange-500/10 to-orange-600/5 border-orange-500/20 hover:border-orange-500/40",
+            },
+          ].map(({ emoji, label, card }) => (
             <div
               key={label}
-              className={`flex flex-col items-center gap-1.5 p-3 bg-gradient-to-br from-${color}-500/10 to-${color}-600/5 rounded-lg border border-${color}-500/20 hover:border-${color}-500/40 transition-all`}
+              className={`flex flex-col items-center gap-1.5 p-3 bg-gradient-to-br ${card} rounded-lg border transition-all`}
             >
               <span className="text-2xl">{emoji}</span>
               <span className="text-muted-foreground font-medium">{label}</span>

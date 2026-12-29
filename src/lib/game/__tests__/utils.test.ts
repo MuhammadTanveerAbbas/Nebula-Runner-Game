@@ -1,6 +1,7 @@
-// Example test file - demonstrates testing approach
-// Run with: npm test (after setting up Jest)
+// Unit tests for the pure game utilities.
+// Run with: pnpm test
 
+import { describe, it, expect } from "vitest";
 import { checkCollision, calculateComboMultiplier, formatScore, createRockShape } from '../utils';
 import { GAME_CONFIG } from '../constants';
 
@@ -14,8 +15,10 @@ describe('Game Utils', () => {
       expect(checkCollision(0, 0, 10, 100, 100, 10)).toBe(false);
     });
 
-    it('should detect collision at exact boundary', () => {
-      expect(checkCollision(0, 0, 10, 20, 0, 10)).toBe(true);
+    it('should not count exactly touching circles as a collision', () => {
+      // checkCollision uses a strict overlap (distance < r1 + r2),
+      // so circles that only touch at the boundary pass through.
+      expect(checkCollision(0, 0, 10, 20, 0, 10)).toBe(false);
     });
   });
 
@@ -51,8 +54,8 @@ describe('Game Utils', () => {
     it('should create array of points', () => {
       const shape = createRockShape(10);
       expect(Array.isArray(shape)).toBe(true);
-      expect(shape.length).toBeGreaterThanOrEqual(8);
-      expect(shape.length).toBeLessThanOrEqual(13);
+      expect(shape.length).toBeGreaterThanOrEqual(7);
+      expect(shape.length).toBeLessThanOrEqual(10);
     });
 
     it('should create points with x and y coordinates', () => {

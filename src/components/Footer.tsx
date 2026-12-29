@@ -61,24 +61,24 @@ export default function Footer() {
               <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">Project</h3>
               <div className="flex flex-col gap-3">
                 <a 
-                  href="https://github.com/MuhammadTanveerAbbas/nebula-runner" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
+                  href="https://github.com/MuhammadTanveerAbbas/Nebula-Runner-Game"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-sm text-muted-foreground hover:text-purple-400 transition-colors flex items-center gap-2 group"
                 >
                   <Github className="w-4 h-4 group-hover:scale-110 transition-transform" />
                   GitHub Repo
                 </a>
-                <a 
-                  href="https://nebula-runner.vercel.app" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
+                <a
+                  href="https://nebula-space-runner.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-sm text-muted-foreground hover:text-purple-400 transition-colors"
                 >
                   Live Demo
                 </a>
-                <a 
-                  href="https://github.com/MuhammadTanveerAbbas/nebula-runner/blob/main/LICENSE" 
+                <a
+                  href="https://github.com/MuhammadTanveerAbbas/Nebula-Runner-Game/blob/main/LICENSE"
                   target="_blank" 
                   rel="noopener noreferrer" 
                   className="text-sm text-muted-foreground hover:text-purple-400 transition-colors"
@@ -104,16 +104,16 @@ export default function Footer() {
               <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">Connect</h3>
               <div className="flex flex-col gap-3">
                 <a 
-                  href="https://themvpguy.vercel.app" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
+                  href="https://muhammadtanveerabbas.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-sm text-muted-foreground hover:text-purple-400 transition-colors flex items-center gap-2 group"
                 >
                   <Globe className="w-4 h-4 group-hover:scale-110 transition-transform" />
                   Portfolio
                 </a>
-                <a 
-                  href="https://x.com/themvpguy" 
+                <a
+                  href="https://x.com/m_tanveerabbas"
                   target="_blank" 
                   rel="noopener noreferrer" 
                   className="text-sm text-muted-foreground hover:text-purple-400 transition-colors flex items-center gap-2 group"
@@ -147,15 +147,13 @@ export default function Footer() {
           <p className="text-xs text-muted-foreground text-center sm:text-right">
             Built by{" "}
             <a
-              href="https://themvpguy.vercel.app"
+              href="https://muhammadtanveerabbas.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
               className="text-foreground hover:text-purple-400 transition-colors font-semibold"
             >
-              Muhammad Tanveer Abbas
+              Tanveer
             </a>
-            {" · "}
-            <span className="text-muted-foreground/80">SaaS Developer · MVPs in 14–21 days</span>
           </p>
         </div>
 

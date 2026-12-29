@@ -10,21 +10,131 @@ const silkscreen = Silkscreen({
   variable: "--font-silkscreen",
 });
 
+const SITE_URL = "https://nebula-space-runner.vercel.app";
+const TITLE = "Nebula Runner - Browser Space Arcade Game";
+const DESCRIPTION =
+  "Dodge asteroids, collect orbs and survive the void. A free endless space runner with physics controls, power-ups, combos and four difficulty tiers. No sign-up, plays offline.";
+const SEVEN_WORDS = "Dodge asteroids, collect orbs, survive the void";
+
 export const metadata: Metadata = {
-  title: "Nebula Runner - Epic Space Arcade Game",
-  description:
-    "An epic journey through space with smooth physics, power ups, and combo system. Dodge asteroids, collect boosters, and set new high scores!",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: TITLE,
+    template: "%s | Nebula Runner",
+  },
+  description: DESCRIPTION,
+  applicationName: "Nebula Runner",
+  authors: [
+    {
+      name: "Muhammad Tanveer Abbas",
+      url: "https://muhammadtanveerabbas.vercel.app",
+    },
+  ],
+  creator: "Muhammad Tanveer Abbas",
+  publisher: "Muhammad Tanveer Abbas",
+  keywords: [
+    "space runner game",
+    "endless runner",
+    "browser game",
+    "arcade game",
+    "asteroid game",
+    "HTML5 canvas game",
+    "play offline game",
+  ],
+  category: "games",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: "Nebula Runner",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: `Nebula Runner: ${SEVEN_WORDS}`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: ["/og.png"],
+    site: "@m_tanveerabbas",
+    creator: "@m_tanveerabbas",
+  },
   icons: {
     icon: "/favicon.svg",
+    apple: "/icons/apple-touch-icon.png",
+  },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Nebula Runner",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  other: {
+    "mobile-web-app-capable": "yes",
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   themeColor: "#0a0a0a",
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: "Nebula Runner",
+      description: DESCRIPTION,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: "Muhammad Tanveer Abbas",
+      url: "https://muhammadtanveerabbas.vercel.app",
+      sameAs: [
+        "https://github.com/MuhammadTanveerAbbas",
+        "https://linkedin.com/in/muhammadtanveerabbas",
+        "https://x.com/m_tanveerabbas",
+      ],
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#app`,
+      name: "Nebula Runner",
+      applicationCategory: "GameApplication",
+      applicationSubCategory: "Endless space runner",
+      operatingSystem: "Web",
+      url: `${SITE_URL}/`,
+      image: `${SITE_URL}/og.png`,
+      description: DESCRIPTION,
+      author: { "@id": `${SITE_URL}/#person` },
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -34,17 +144,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`dark ${silkscreen.variable}`}>
-      <head>
-        <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta
-          name="apple-mobile-web-app-status-bar-style"
-          content="black-translucent"
-        />
-      </head>
       <body className="font-sans antialiased">
         {children}
         <Toaster />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
       </body>
     </html>
   );

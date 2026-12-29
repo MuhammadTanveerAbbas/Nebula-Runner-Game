@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nebula-runner.vercel.app/sitemap.xml
+Sitemap: https://nebula-space-runner.vercel.app/sitemap.xml

@@ -1,0 +1,20 @@
+# Nebula Runner
+
+> A browser-based endless space runner: dodge asteroids, collect orbs, and survive the void.
+
+Nebula Runner is a free arcade game that runs entirely in the browser with no sign-up and no backend. You steer a ship through asteroid fields, black holes and laser beams, collect power-ups and orbs, and build combos while the difficulty climbs through EASY, MEDIUM, HARD and INSANE tiers. High scores, statistics, achievements and settings are stored in the browser's localStorage. It is built with Next.js, React, TypeScript, Tailwind CSS, the HTML5 Canvas API and the Web Audio API.
+
+## Pages
+
+- [Home](https://nebula-space-runner.vercel.app/): what the game is, features, how to play, obstacles and your statistics.
+- [Play](https://nebula-space-runner.vercel.app/game): the game itself.
+- [About](https://nebula-space-runner.vercel.app/about): who made it, answers to common questions and contact links.
+
+## Key facts
+
+- Price: free. No ads, no purchases, no account.
+- Platforms: any modern browser on desktop or phone.
+- Controls: mouse (desktop), touch drag or on-screen D-pad (mobile), Space or Escape to pause.
+- Data: everything stays in the player's own browser. Nothing is sent to a server.
+- Source code: [GitHub](https://github.com/MuhammadTanveerAbbas/Nebula-Runner-Game) (MIT license).
+- Author: Muhammad Tanveer Abbas, [portfolio](https://muhammadtanveerabbas.vercel.app).

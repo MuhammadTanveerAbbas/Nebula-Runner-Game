@@ -1,2 +1,6 @@
 allowBuilds:
   unrs-resolver: true
+  esbuild: true
+  sharp: true
+overrides:
+  postcss: ^8.5.35

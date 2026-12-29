@@ -52,7 +52,8 @@ class AudioManager {
     };
 
     document.addEventListener("visibilitychange", () => {
-      document.hidden ? mute() : unmute();
+      if (document.hidden) mute();
+      else unmute();
     });
     window.addEventListener("blur", mute);
     window.addEventListener("focus", unmute);
