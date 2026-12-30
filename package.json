@@ -2,6 +2,7 @@
   "name": "nebula-runner",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@12.18.0",
   "description": "A browser-based endless space runner: dodge asteroids, collect orbs, and survive the void.",
   "author": "Muhammad Tanveer Abbas (https://muhammadtanveerabbas.vercel.app)",
   "license": "MIT",
@@ -32,7 +33,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
-    "@types/node": "^20.19.43",
+    "@types/node": "^22.12.0",
     "@types/react": "^18.3.33",
     "@types/react-dom": "^18.3.7",
     "eslint": "^9.39.5",
