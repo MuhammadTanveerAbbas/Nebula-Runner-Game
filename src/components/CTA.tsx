@@ -23,36 +23,44 @@ export default function CTA({
 
   if (gameStatus === "ended") {
     return (
-      <div className="flex flex-col sm:flex-row gap-4 animate-fade-in">
+      <div className="flex flex-col sm:flex-row gap-3">
         <Button
           onClick={onHome}
           size="lg"
           variant="outline"
-          className="px-6 py-5 text-lg md:text-xl font-bold border-2 hover:bg-accent transition-all"
+          className="px-6 py-5 text-sm font-medium border-white/15 bg-neutral-950 hover:bg-neutral-900 text-white"
         >
-          <Home className="mr-2 h-5 w-5 md:h-6 md:w-6" />
-          Back to Home
+          <Home className="mr-2 h-4 w-4" strokeWidth={1.5} />
+          Back to home
         </Button>
         <Button
           onClick={onRestart}
           size="lg"
-          className="px-6 py-5 text-lg md:text-xl font-bold bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 shadow-lg hover:shadow-xl transition-all"
+          className="px-7 py-5 text-sm font-medium bg-white hover:bg-neutral-200 text-black"
         >
-          <RotateCw className="mr-2 h-5 w-5 md:h-6 md:w-6" />
-          Play Again
+          <RotateCw className="mr-2 h-4 w-4" strokeWidth={1.5} />
+          Play again
         </Button>
       </div>
     );
   }
 
   return (
-    <Button
-      onClick={onStart}
-      size="lg"
-      className="px-8 py-6 text-lg md:px-12 md:py-7 md:text-2xl font-bold bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-lg hover:shadow-xl transition-all"
-    >
-      <Play className="mr-3 h-6 w-6 md:h-7 md:w-7" />
-      FLY NOW
-    </Button>
+    <div className="flex flex-col sm:flex-row items-center gap-3">
+      <Button
+        onClick={onStart}
+        size="lg"
+        className="px-8 py-6 text-sm font-medium bg-white hover:bg-neutral-200 text-black rounded-lg"
+      >
+        <Play className="mr-2 h-4 w-4 fill-current" />
+        Launch game
+      </Button>
+      <a
+        href="#how-to-play"
+        className="px-6 py-3 rounded-lg text-sm font-medium text-neutral-300 hover:text-white border border-white/15 bg-neutral-950 hover:bg-neutral-900 transition-colors"
+      >
+        How to play
+      </a>
+    </div>
   );
 }

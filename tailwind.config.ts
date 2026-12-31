@@ -11,8 +11,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-silkscreen)", "sans-serif"],
-        headline: ["var(--font-silkscreen)", "sans-serif"],
+        sans: ['"Open Sans"', "system-ui", "sans-serif"],
+        headline: ['"Google Sans"', '"Open Sans"', "system-ui", "sans-serif"],
       },
       colors: {
         background: "hsl(var(--background))",

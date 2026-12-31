@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Trophy, RotateCw, Home, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { storage } from "@/lib/game/storage";
@@ -21,9 +21,9 @@ function StarField() {
     const stars = Array.from({ length: 120 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: Math.random() * 1.5 + 0.3,
-      alpha: Math.random() * 0.7 + 0.3,
-      speed: Math.random() * 0.3 + 0.05,
+      r: Math.random() * 1.3 + 0.3,
+      alpha: Math.random() * 0.5 + 0.2,
+      speed: Math.random() * 0.25 + 0.05,
     }));
 
     let raf: number;
@@ -63,108 +63,70 @@ function StarField() {
 function GameOverContent() {
   const params = useSearchParams();
   const router = useRouter();
+  const [highScore, setHighScore] = useState(0);
 
-  const score = parseInt(params.get("score") ?? "0", 10);
+  const score = Math.max(0, parseInt(params.get("score") ?? "0", 10) || 0);
   const isNewHighScore = params.get("newHighScore") === "true";
-  const highScore = storage.getHighScore();
+
+  useEffect(() => {
+    setHighScore(storage.getHighScore());
+  }, []);
 
   const getRank = (s: number) => {
-    if (s >= 600)
-      return {
-        label: "INSANE",
-        color: "text-pink-400",
-        glow: "shadow-pink-500/50",
-      };
-    if (s >= 300)
-      return {
-        label: "HARD",
-        color: "text-red-400",
-        glow: "shadow-red-500/50",
-      };
-    if (s >= 100)
-      return {
-        label: "MEDIUM",
-        color: "text-yellow-400",
-        glow: "shadow-yellow-500/50",
-      };
-    return {
-      label: "EASY",
-      color: "text-green-400",
-      glow: "shadow-green-500/50",
-    };
+    if (s >= 600) return "Insane";
+    if (s >= 300) return "Hard";
+    if (s >= 100) return "Medium";
+    return "Easy";
   };
-
-  const rank = getRank(score);
 
   return (
     <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4 text-center gap-6">
-      {/* Explosion flash overlay */}
-      <div className="fixed inset-0 bg-red-500/5 pointer-events-none z-0 animate-pulse" />
-
-      {/* Title */}
-      <div className="flex flex-col items-center gap-2 animate-fade-in">
-        <p className="text-xs font-medium tracking-[0.3em] text-muted-foreground uppercase">
-          Mission Failed
-        </p>
-        <h1 className="text-5xl sm:text-7xl font-bold text-accent tracking-widest drop-shadow-[0_0_30px_rgba(59,130,246,0.5)]">
-          GAME OVER
+      <div className="flex flex-col items-center gap-2">
+        <p className="text-sm text-neutral-500">Mission complete</p>
+        <h1 className="text-4xl sm:text-6xl font-medium font-headline text-white tracking-tight">
+          Game over
         </h1>
       </div>
 
-      {/* New High Score banner */}
       {isNewHighScore && (
-        <div className="flex items-center gap-3 text-yellow-400 animate-pulse bg-gradient-to-r from-yellow-500/20 via-yellow-400/20 to-yellow-500/20 px-8 py-3 rounded-lg border-2 border-yellow-400/50">
-          <Trophy className="h-6 w-6 animate-bounce" />
-          <span className="text-xl font-bold tracking-widest">
-            NEW HIGH SCORE!
-          </span>
-          <Trophy className="h-6 w-6 animate-bounce" />
+        <div className="flex items-center gap-2 text-white bg-neutral-950 px-5 py-2 rounded-full border border-white/20">
+          <Trophy className="h-4 w-4 text-amber-400" strokeWidth={1.5} />
+          <span className="text-sm font-medium">New high score</span>
         </div>
       )}
 
-      {/* Score card */}
-      <div className="bg-white/5 border border-white/10 rounded-2xl px-10 py-8 flex flex-col items-center gap-5 backdrop-blur-sm w-full max-w-sm">
+      <div className="bg-neutral-950 border border-white/10 rounded-xl px-8 sm:px-10 py-8 flex flex-col items-center gap-6 w-full max-w-sm">
         <div className="flex flex-col items-center gap-1">
-          <span className="text-xs tracking-widest text-muted-foreground uppercase">
-            Final Score
-          </span>
-          <span className="text-6xl font-bold text-foreground tabular-nums">
+          <span className="text-xs text-neutral-500">Final score</span>
+          <span className="text-5xl sm:text-6xl font-medium font-headline text-white tabular-nums">
             {score.toLocaleString()}
           </span>
         </div>
 
         <div className="w-full h-px bg-white/10" />
 
-        <div className="flex w-full justify-between text-sm">
+        <div className="grid grid-cols-3 w-full gap-2 text-sm">
           <div className="flex flex-col items-center gap-1">
-            <span className="text-muted-foreground text-xs tracking-wider uppercase">
-              Best
-            </span>
-            <span className="font-bold text-foreground tabular-nums">
+            <span className="text-neutral-500 text-xs">Best</span>
+            <span className="font-medium text-white tabular-nums">
               {highScore.toLocaleString()}
             </span>
           </div>
           <div className="flex flex-col items-center gap-1">
-            <span className="text-muted-foreground text-xs tracking-wider uppercase">
-              Rank
-            </span>
-            <span className={`font-bold tracking-widest ${rank.color}`}>
-              {rank.label}
-            </span>
+            <span className="text-neutral-500 text-xs">Tier</span>
+            <span className="font-medium text-white">{getRank(score)}</span>
           </div>
           <div className="flex flex-col items-center gap-1">
-            <span className="text-muted-foreground text-xs tracking-wider uppercase">
-              Stars
-            </span>
-            <div className="flex gap-0.5">
+            <span className="text-neutral-500 text-xs">Rating</span>
+            <div className="flex gap-0.5 pt-0.5">
               {[1, 2, 3].map((i) => (
                 <Star
                   key={i}
                   size={14}
                   className={
                     score >= i * 100
-                      ? "text-yellow-400 fill-yellow-400"
-                      : "text-white/20"
+                      ? "text-amber-400 fill-amber-400"
+                      : "text-neutral-700"
                   }
                 />
               ))}
@@ -173,34 +135,32 @@ function GameOverContent() {
         </div>
       </div>
 
-      {/* Actions */}
-      <div className="flex flex-col sm:flex-row gap-4 animate-fade-in">
+      <div className="flex flex-col sm:flex-row gap-3">
         <Button
           onClick={() => router.push("/")}
           size="lg"
           variant="outline"
-          className="px-6 py-5 text-lg font-bold border-2 hover:bg-white/10 transition-all"
+          className="px-6 py-5 text-sm font-medium border-white/15 bg-neutral-950 hover:bg-neutral-900 text-white"
         >
-          <Home className="mr-2 h-5 w-5" />
-          Back to Home
+          <Home className="mr-2 h-4 w-4" strokeWidth={1.5} />
+          Home
         </Button>
         <Button
           onClick={() => router.push("/game")}
           size="lg"
-          className="px-8 py-5 text-lg font-bold bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 shadow-lg hover:shadow-green-500/30 transition-all"
+          className="px-7 py-5 text-sm font-medium bg-white hover:bg-neutral-200 text-black"
         >
-          <RotateCw className="mr-2 h-5 w-5" />
-          Play Again
+          <RotateCw className="mr-2 h-4 w-4" strokeWidth={1.5} />
+          Play again
         </Button>
       </div>
 
-      {/* Tip */}
-      <p className="text-xs text-muted-foreground/60 max-w-xs">
+      <p className="text-xs text-neutral-500 max-w-xs">
         {score < 100
-          ? "Tip: Collect orbs to build your combo multiplier."
+          ? "Grab orbs quickly to build your combo multiplier."
           : score < 300
-            ? "Tip: Shield power-ups absorb one hit — grab them!"
-            : "You're a seasoned pilot. The nebula awaits."}
+            ? "Shield power-ups absorb one hit and block black hole pull."
+            : "Push past 600 to reach the Insane tier."}
       </p>
     </div>
   );
@@ -208,7 +168,7 @@ function GameOverContent() {
 
 export default function GameOverPage() {
   return (
-    <div className="relative min-h-screen bg-black overflow-hidden font-[family-name:var(--font-silkscreen)]">
+    <div className="relative min-h-screen bg-black overflow-hidden">
       <StarField />
       <Suspense fallback={null}>
         <GameOverContent />

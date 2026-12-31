@@ -151,7 +151,6 @@ export type SoundName =
   | "collision"
   | "powerup"
   | "combo"
-  | "thruster"
   | "combo_increment"
   | "combo_break"
   | "difficulty_up"

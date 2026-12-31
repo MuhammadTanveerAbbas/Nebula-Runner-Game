@@ -11,8 +11,6 @@ class AudioManager {
   private masterGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
-  private thrusterOsc: OscillatorNode | null = null;
-  private thrusterGain: GainNode | null = null;
   private initialized = false;
   private tabVisible =
     typeof document !== "undefined" ? !document.hidden : true;
@@ -64,17 +62,6 @@ class AudioManager {
     if (this.context && this.context.state === "suspended") {
       await this.context.resume();
     }
-  }
-
-  /** Ramp gain to zero before stopping to prevent audible pops */
-  private stopWithRamp(
-    gain: GainNode,
-    source: AudioNode & { stop: (when?: number) => void },
-    ctx: AudioContext,
-  ) {
-    const now = ctx.currentTime;
-    gain.gain.setTargetAtTime(0, now, 0.005);
-    source.stop(now + 0.02);
   }
 
   playSound(name: SoundName, volume = 1.0) {
@@ -273,46 +260,12 @@ class AudioManager {
     }
   }
 
-  startThruster() {
-    if (!this.context || !this.sfxGain || this.thrusterOsc) return;
-    const ctx = this.context;
-    const now = ctx.currentTime;
-
-    this.thrusterOsc = ctx.createOscillator();
-    this.thrusterGain = ctx.createGain();
-
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    lfo.frequency.value = 2;
-    lfoGain.gain.value = 5;
-    lfo.connect(lfoGain);
-    lfoGain.connect(this.thrusterOsc.frequency);
-
-    this.thrusterOsc.type = "sawtooth";
-    this.thrusterOsc.frequency.value = 80;
-    this.thrusterGain.gain.value = 0.04;
-
-    this.thrusterOsc.connect(this.thrusterGain);
-    this.thrusterGain.connect(this.sfxGain);
-
-    lfo.start(now);
-    this.thrusterOsc.start(now);
-  }
-
-  stopThruster() {
-    if (!this.context || !this.thrusterOsc || !this.thrusterGain) return;
-    this.stopWithRamp(this.thrusterGain, this.thrusterOsc, this.context);
-    this.thrusterOsc = null;
-    this.thrusterGain = null;
-  }
-
   setVolume(type: "music" | "sfx", volume: number) {
     if (type === "music" && this.musicGain) this.musicGain.gain.value = volume;
     if (type === "sfx" && this.sfxGain) this.sfxGain.gain.value = volume;
   }
 
   close() {
-    this.stopThruster();
     if (this.context) {
       this.context.close();
       this.context = null;

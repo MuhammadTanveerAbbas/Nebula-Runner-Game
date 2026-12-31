@@ -1,162 +1,140 @@
-import { Github, Twitter, Linkedin, Globe } from "lucide-react";
+import Link from "next/link";
+import { Github, Globe, Rocket } from "lucide-react";
+
+function LinkedInIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
+      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+    </svg>
+  );
+}
+
+function XIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
 
 export default function Footer() {
   return (
-    <footer className="w-full border-t border-border/50 bg-gradient-to-b from-black/80 to-black backdrop-blur-sm">
-      <div className="max-w-7xl mx-auto px-6 py-12">
-        
-        {/* Main Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 mb-10">
-          
-          {/* Brand Section - Takes 4 columns */}
-          <div className="md:col-span-4 flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <svg
-                width="40"
-                height="40"
-                viewBox="0 0 16 16"
-                className="text-white flex-shrink-0"
-                fill="currentColor"
-              >
-                <path d="M7 2H9V3H7V2Z" />
-                <path d="M6 3H7V4H6V3Z" />
-                <path d="M9 3H10V4H9V3Z" />
-                <path d="M5 4H6V5H5V4Z" />
-                <path d="M10 4H11V5H10V4Z" />
-                <path d="M7 4H9V6H7V4Z" />
-                <path d="M5 5H7V7H5V5Z" />
-                <path d="M9 5H11V7H9V5Z" />
-                <path d="M5 7H6V9H5V7Z" />
-                <path d="M10 7H11V9H10V7Z" />
-                <path d="M6 9H7V10H6V9Z" />
-                <path d="M9 9H10V10H9V9Z" />
-                <path d="M7 10H9V12H7V10Z" />
-                <path d="M4 12H5V13H4V12Z" />
-                <path d="M11 12H12V13H11V12Z" />
-                <path d="M7 12H9V13H7V12Z" />
-                <path d="M3 13H4V14H3V13Z" />
-                <path d="M12 13H13V14H12V13Z" />
-              </svg>
-              <span className="text-2xl font-bold bg-gradient-to-r from-purple-400 via-blue-400 to-cyan-400 bg-clip-text text-transparent">
+    <footer className="w-full border-t border-white/10 bg-black">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 mb-10">
+          <div className="md:col-span-5 flex flex-col gap-3">
+            <div className="flex items-center gap-2 text-white">
+              <Rocket className="w-5 h-5 text-white" strokeWidth={1.75} />
+              <span className="text-base font-medium font-headline tracking-tight">
                 Nebula Runner
               </span>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
-              A browser-based endless space runner. Dodge asteroids, collect orbs, and survive the void with physics-based gameplay.
+            <p className="text-sm text-neutral-400 leading-relaxed max-w-sm">
+              A free browser space runner. Dodge asteroids, collect orbs, and survive the void with zero sign-up or tracking.
             </p>
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-500"></span>
-              </span>
-              <span className="text-xs text-purple-400 font-medium">Play Anywhere, Anytime</span>
-            </div>
           </div>
 
-          {/* Links Section - Takes 8 columns */}
-          <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8">
-            
-            {/* Project Links */}
-            <div className="flex flex-col gap-4">
-              <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">Project</h3>
-              <div className="flex flex-col gap-3">
-                <a 
-                  href="https://github.com/MuhammadTanveerAbbas/Nebula-Runner-Game"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-muted-foreground hover:text-purple-400 transition-colors flex items-center gap-2 group"
-                >
-                  <Github className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                  GitHub Repo
-                </a>
-                <a
-                  href="https://nebula-space-runner.vercel.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-muted-foreground hover:text-purple-400 transition-colors"
-                >
-                  Live Demo
-                </a>
-                <a
-                  href="https://github.com/MuhammadTanveerAbbas/Nebula-Runner-Game/blob/main/LICENSE"
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="text-sm text-muted-foreground hover:text-purple-400 transition-colors"
-                >
-                  MIT License
-                </a>
-              </div>
+          <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
+            <div className="flex flex-col gap-2.5">
+              <h3 className="text-sm font-medium text-white">Game</h3>
+              <Link href="/game" className="text-sm text-neutral-400 hover:text-white transition-colors">
+                Play now
+              </Link>
+              <a href="#features" className="text-sm text-neutral-400 hover:text-white transition-colors">
+                Features
+              </a>
+              <a href="#how-to-play" className="text-sm text-neutral-400 hover:text-white transition-colors">
+                How to play
+              </a>
+              <Link href="/about" className="text-sm text-neutral-400 hover:text-white transition-colors">
+                About
+              </Link>
             </div>
 
-            {/* Tech Stack */}
-            <div className="flex flex-col gap-4">
-              <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">Built With</h3>
-              <div className="flex flex-col gap-3">
-                <span className="text-sm text-muted-foreground">Next.js 15</span>
-                <span className="text-sm text-muted-foreground">TypeScript</span>
-                <span className="text-sm text-muted-foreground">Tailwind CSS</span>
-                <span className="text-sm text-muted-foreground">Canvas API</span>
-              </div>
+            <div className="flex flex-col gap-2.5">
+              <h3 className="text-sm font-medium text-white">Project</h3>
+              <a
+                href="https://github.com/MuhammadTanveerAbbas/Nebula-Runner-Game"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-neutral-400 hover:text-white transition-colors flex items-center gap-2"
+              >
+                <Github className="w-4 h-4 text-neutral-300" strokeWidth={1.5} />
+                GitHub
+              </a>
+              <a
+                href="https://nebula-space-runner.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-neutral-400 hover:text-white transition-colors"
+              >
+                Live demo
+              </a>
+              <a
+                href="https://github.com/MuhammadTanveerAbbas/Nebula-Runner-Game/blob/main/LICENSE"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-neutral-400 hover:text-white transition-colors"
+              >
+                MIT License
+              </a>
             </div>
 
-            {/* Author Links */}
-            <div className="flex flex-col gap-4">
-              <h3 className="text-sm font-bold text-foreground uppercase tracking-wider">Connect</h3>
-              <div className="flex flex-col gap-3">
-                <a 
-                  href="https://muhammadtanveerabbas.vercel.app"
+            <div className="flex flex-col gap-3">
+              <h3 className="text-sm font-medium text-white">Creator</h3>
+              <div className="flex flex-col gap-2">
+                <a
+                  href="https://linkedin.com/in/muhammadtanveerabbas"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-muted-foreground hover:text-purple-400 transition-colors flex items-center gap-2 group"
+                  className="group flex items-center gap-2.5 text-sm text-neutral-400 hover:text-white transition-colors"
                 >
-                  <Globe className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                  Portfolio
+                  <span className="w-7 h-7 rounded-md bg-neutral-900 border border-white/10 group-hover:border-white/25 flex items-center justify-center text-[#0A66C2] transition-colors">
+                    <LinkedInIcon />
+                  </span>
+                  <span>LinkedIn</span>
                 </a>
                 <a
                   href="https://x.com/m_tanveerabbas"
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="text-sm text-muted-foreground hover:text-purple-400 transition-colors flex items-center gap-2 group"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-2.5 text-sm text-neutral-400 hover:text-white transition-colors"
                 >
-                  <Twitter className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                  Twitter
+                  <span className="w-7 h-7 rounded-md bg-neutral-900 border border-white/10 group-hover:border-white/25 flex items-center justify-center text-white transition-colors">
+                    <XIcon />
+                  </span>
+                  <span>X</span>
                 </a>
-                <a 
-                  href="https://linkedin.com/in/muhammadtanveerabbas" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="text-sm text-muted-foreground hover:text-purple-400 transition-colors flex items-center gap-2 group"
+                <a
+                  href="https://muhammadtanveerabbas.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-2.5 text-sm text-neutral-400 hover:text-white transition-colors"
                 >
-                  <Linkedin className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                  LinkedIn
+                  <span className="w-7 h-7 rounded-md bg-neutral-900 border border-white/10 group-hover:border-white/25 flex items-center justify-center text-blue-400 transition-colors">
+                    <Globe className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  </span>
+                  <span>Portfolio</span>
                 </a>
               </div>
             </div>
-
           </div>
         </div>
 
-        {/* Divider */}
-        <div className="border-t border-border/30 mb-8" />
-
-        {/* Bottom Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Nebula Runner · MIT License
-          </p>
-          <p className="text-xs text-muted-foreground text-center sm:text-right">
+        <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
+          <p>© {new Date().getFullYear()} Nebula Runner · MIT License</p>
+          <p>
             Built by{" "}
             <a
               href="https://muhammadtanveerabbas.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-foreground hover:text-purple-400 transition-colors font-semibold"
+              className="text-neutral-300 hover:text-white transition-colors"
             >
               Tanveer
             </a>
           </p>
         </div>
-
       </div>
     </footer>
   );

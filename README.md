@@ -40,7 +40,7 @@
 **Solution:** Nebula Runner takes your mouse, finger or D-pad input, runs a canvas game loop with physics, power-ups and escalating difficulty, and returns a score you can beat on your next run.
 
 > [!NOTE]
-> Status: active development. Last verified on 2026-12-23 at version 0.1.0.
+> Status: active development. Last verified on 2026-12-31 at version 0.1.0.
 
 <a id="features"></a>
 
@@ -48,15 +48,15 @@
 
 | Feature | What you can do | What you get |
 |---|---|---|
-| <img src="https://api.iconify.design/lucide/move.svg?color=%2306B6D4" width="14" height="14" alt=""> **Physics controls** | Steer with the mouse, drag a finger, or hold the mobile D-pad | Smooth velocity and tilt instead of teleporting |
-| <img src="https://api.iconify.design/lucide/gauge.svg?color=%23F97316" width="14" height="14" alt=""> **Four difficulty tiers** | Keep scoring | EASY to MEDIUM at 100, HARD at 300, INSANE at 600, each with new obstacles |
-| <img src="https://api.iconify.design/lucide/flame.svg?color=%23EF4444" width="14" height="14" alt=""> **Combo multiplier** | Chain orb collections and dodges | Up to a 5x score multiplier |
+| <img src="https://api.iconify.design/lucide/move.svg?color=%2306B6D4" width="14" height="14" alt=""> **Physics controls** | Steer with mouse, WASD / arrow keys, touch drag, or docked D-pad | Smooth velocity and tilt instead of teleporting |
+| <img src="https://api.iconify.design/lucide/gauge.svg?color=%23F97316" width="14" height="14" alt=""> **Four difficulty tiers** | Keep scoring | Easy to Medium at 100, Hard at 300, Insane at 600, each with new obstacles |
+| <img src="https://api.iconify.design/lucide/flame.svg?color=%23EF4444" width="14" height="14" alt=""> **Combo multiplier** | Chain orb collections and dodges | Up to a 5× score multiplier |
 | <img src="https://api.iconify.design/lucide/shield.svg?color=%2310B981" width="14" height="14" alt=""> **Power-ups** | Grab Shield, Slow Motion or Invincibility | One saved hit, half speed, or temporary invulnerability, with expiry warnings |
-| <img src="https://api.iconify.design/lucide/hexagon.svg?color=%23F59E0B" width="14" height="14" alt=""> **Asteroid splits** | Skim an asteroid without hitting it | A 25% chance it fractures into two smaller ones at MEDIUM and above |
-| <img src="https://api.iconify.design/lucide/orbit.svg?color=%23EC4899" width="14" height="14" alt=""> **Black holes and lasers** | Survive longer | Gravity pull from score 20, sweeping laser beams at HARD and above |
-| <img src="https://api.iconify.design/lucide/music.svg?color=%230EA5E9" width="14" height="14" alt=""> **Procedural audio** | Play | 13 sounds synthesized live with the Web Audio API, zero audio files |
+| <img src="https://api.iconify.design/lucide/hexagon.svg?color=%23F59E0B" width="14" height="14" alt=""> **Asteroid splits** | Skim an asteroid without hitting it | A 25% chance it fractures into two smaller ones at Medium and above |
+| <img src="https://api.iconify.design/lucide/orbit.svg?color=%23EC4899" width="14" height="14" alt=""> **Black holes and lasers** | Survive longer | Gravity pull from score 20, sweeping laser beams at Hard and above |
+| <img src="https://api.iconify.design/lucide/music.svg?color=%230EA5E9" width="14" height="14" alt=""> **Procedural audio** | Play | 12 synthesized Web Audio API sound effects, zero audio files and no harsh launch hum |
 | <img src="https://api.iconify.design/lucide/trophy.svg?color=%23EAB308" width="14" height="14" alt=""> **Achievements** | Hit score and combo milestones | Unlocks saved in your browser |
-| <img src="https://api.iconify.design/lucide/database.svg?color=%2314B8A6" width="14" height="14" alt=""> **Local persistence** | Come back later | High score, statistics, achievements and settings kept in localStorage |
+| <img src="https://api.iconify.design/lucide/database.svg?color=%2314B8A6" width="14" height="14" alt=""> **Local persistence** | Come back later | High score, statistics, achievements, settings and storage consent kept in localStorage |
 
 <a id="setup"></a>
 
@@ -73,7 +73,7 @@ pnpm dev
 
 No environment variables are needed. `.env.example` only lists optional ones for deployment or analytics.
 
-Open http://localhost:3000. You should see the Nebula Runner landing page with a FLY NOW button.
+Open http://localhost:3000. You should see the Nebula Runner landing page with a **Launch game** button.
 
 <details>
 <summary><strong>All commands</strong></summary>
@@ -103,10 +103,10 @@ Open http://localhost:3000. You should see the Nebula Runner landing page with a
 
 ## <img src="https://api.iconify.design/lucide/mouse-pointer-click.svg?color=%2306B6D4" width="22" height="22" alt=""> Usage
 
-1. Open the live app or `pnpm dev`, then press **FLY NOW**.
-2. Move the mouse (desktop) or drag a finger / hold the D-pad (mobile) to steer through the asteroid field.
-3. Collect orbs and power-ups, dodge black holes and lasers, and press **Space** or **Escape** to pause.
-4. When your ship is hit, you get your score, your rank and your best run, and can play again.
+1. Open the live app or `pnpm dev`, then press **Launch game**.
+2. Move the mouse, use **WASD** / **Arrow keys** (desktop), or drag a finger / hold the docked D-pad (mobile) to steer through the asteroid field.
+3. Collect orbs and power-ups, dodge black holes and lasers, and press **P**, **Space** or **Escape** to pause.
+4. When your ship is hit, you get your score, tier, rating and best run, and can play again.
 
 <a id="architecture"></a>
 
@@ -129,7 +129,8 @@ flowchart LR
 | Language | TypeScript 5.9.3 | Strict types across the game |
 | UI | React 18.3.1, Tailwind CSS 3.4.19 | Components and styling |
 | Rendering | HTML5 Canvas API | The whole game is drawn on one canvas |
-| Audio | Web Audio API | All 13 sounds are synthesized, no files |
+| Audio | Web Audio API | All 12 sounds are synthesized, no files |
+| Typography | Google Sans & Open Sans | Loaded via Google Fonts for UI and canvas HUD |
 | Persistence | localStorage | Scores, statistics, achievements, settings |
 
 **Security:** the game has no backend, no accounts and no database, so nothing sensitive is stored server side. `next.config.ts` sends a Content Security Policy and standard security headers on every route, and all player data stays in the browser.
@@ -176,9 +177,11 @@ Nebula-Runner-Game/
             page.tsx        landing page
             sitemap.ts      generated sitemap
         components/
-            ui/             button, toast and toaster primitives
-            GameCanvas.tsx  game loop, drawing and input
+            ui/             button primitive
+            GameCanvas.tsx  game loop, interceptor & hazard rendering, input
+            MobileControls.tsx  docked touch D-pad for small screens
             NotFoundScene.tsx  animated 404 canvas
+            PrivacyBanner.tsx  local-storage consent notice
         hooks/
             useGameEngine.ts  player, obstacles, spawning, difficulty
         lib/
@@ -260,8 +263,8 @@ vercel --prod
 
 Then check:
 
-1. [ ] FLY NOW starts a run and the ship follows the mouse
-2. [ ] A collision shows GAME OVER and a score on `/game-over`
+1. [ ] Launch game starts a run and the ship responds to mouse, WASD/arrows, and touch
+2. [ ] A collision shows Game over and a score on `/game-over`
 3. [ ] `/api/health` returns status ok
 
 <a id="limitations"></a>
@@ -270,7 +273,6 @@ Then check:
 
 1. Scores are stored per browser. There is no global leaderboard.
 2. There is no service worker, so the page itself needs a connection to load the first time.
-3. Keyboard is only for pausing. Steering is mouse, touch or the D-pad.
 
 <a id="contributing"></a>
 

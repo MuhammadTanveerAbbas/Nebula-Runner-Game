@@ -6,8 +6,6 @@ import { GAME_CONFIG, COLORS } from "@/lib/game/constants";
 import {
   checkCollision,
   calculateComboMultiplier,
-  formatScore,
-  hslToRgba,
 } from "@/lib/game/utils";
 import { audioManager } from "@/lib/game/audio";
 import { storage } from "@/lib/game/storage";
@@ -84,177 +82,237 @@ export default function GameCanvas({
       window.removeEventListener("nebula-move", handler as EventListener);
   }, [handleMobileMove]);
 
-  // ─── Draw: Ship ───────────────────────────────────────────────────────────────
+  // ─── Draw: Ship (Sleek Aerospace Interceptor) ─────────────────────────────────
   const drawPlayer = useCallback(
     (ctx: CanvasRenderingContext2D) => {
       const player = playerRef.current;
       const { activePowerUp } = statsRef.current;
       const now = Date.now();
 
-      // Thruster particles emitted each frame
-      if (gameState === "playing") {
-        for (let i = 0; i < GAME_CONFIG.PARTICLES.THRUSTER_COUNT; i++) {
-          const spread = (Math.random() - 0.5) * player.width * 0.4;
-          particlesRef.current.push({
-            x: player.x + spread,
-            y: player.y + player.height * 0.5,
-            vx: (Math.random() - 0.5) * 1.5,
-            vy: 1.5 + Math.random() * 2,
-            size: Math.random() * 2 + 0.5,
-            color:
-              Math.random() > 0.5 ? COLORS.THRUSTER_HOT : COLORS.THRUSTER_COOL,
-            lifetime: 18,
-            maxLifetime: 18,
-          });
-        }
+      // Subtle crisp exhaust sparks (no blobby orange cloud)
+      if (gameState === "playing" && Math.random() > 0.35) {
+        const spread = (Math.random() - 0.5) * player.width * 0.22;
+        particlesRef.current.push({
+          x: player.x + spread,
+          y: player.y + player.height * 0.62,
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: 2.2 + Math.random() * 1.8,
+          size: Math.random() * 1.4 + 0.6,
+          color: Math.random() > 0.45 ? "#FFFFFF" : "#94A3B8",
+          lifetime: 14,
+          maxLifetime: 14,
+        });
       }
 
-      // Trail
-      player.trail.forEach((t) => {
+      // Clean geometric speed-line trail
+      if (player.trail.length > 2) {
         ctx.save();
-        ctx.globalAlpha = t.alpha * 0.4;
-        ctx.fillStyle = COLORS.SHIP_BASE;
-        const s = player.width * (0.3 + t.alpha * 0.3);
-        ctx.beginPath();
-        ctx.arc(t.x, t.y, s, 0, Math.PI * 2);
-        ctx.fill();
+        for (let i = 1; i < player.trail.length; i++) {
+          const prev = player.trail[i - 1];
+          const curr = player.trail[i];
+          ctx.strokeStyle = `rgba(255,255,255,${curr.alpha * 0.16})`;
+          ctx.lineWidth = Math.max(1, (1 - i / player.trail.length) * 2.5);
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y + player.height * 0.35);
+          ctx.lineTo(curr.x, curr.y + player.height * 0.35);
+          ctx.stroke();
+        }
         ctx.restore();
-      });
+      }
 
       ctx.save();
       ctx.translate(player.x, player.y);
       ctx.rotate(player.tilt);
 
-      const w = player.width;
-      const h = player.height;
+      // Scale up visual silhouette slightly for crisp presence while keeping hitbox identical
+      const w = player.width * 1.38;
+      const h = player.height * 1.38;
 
-      // Engine exhaust flame  gradient cone with flicker
+      // Twin-layer clean geometric rocket plume (no blur, no blob)
       if (gameState === "playing") {
-        const flickerAlpha = Math.sin(now * 0.03) * 0.3 + 0.7;
-        const flameH = h * 0.7;
-        const flameGrad = ctx.createRadialGradient(
-          0,
-          h * 0.4,
-          0,
-          0,
-          h * 0.4 + flameH * 0.5,
-          flameH,
-        );
-        flameGrad.addColorStop(0, `rgba(255,200,80,${flickerAlpha})`);
-        flameGrad.addColorStop(0.4, `rgba(255,100,20,${flickerAlpha * 0.7})`);
-        flameGrad.addColorStop(1, "rgba(255,50,0,0)");
-        ctx.fillStyle = flameGrad;
+        const flicker = Math.sin(now * 0.045) * 0.12 + 1;
+        const outerLen = h * 0.58 * flicker;
+        const innerLen = h * 0.36 * flicker;
+
+        // Outer amber plume
+        ctx.fillStyle = "rgba(245,158,11,0.9)";
         ctx.beginPath();
-        ctx.moveTo(-w * 0.2, h * 0.35);
-        ctx.lineTo(w * 0.2, h * 0.35);
-        ctx.lineTo(0, h * 0.4 + flameH);
+        ctx.moveTo(-w * 0.16, h * 0.38);
+        ctx.lineTo(w * 0.16, h * 0.38);
+        ctx.lineTo(0, h * 0.38 + outerLen);
+        ctx.closePath();
+        ctx.fill();
+
+        // Inner white-hot core
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.09, h * 0.38);
+        ctx.lineTo(w * 0.09, h * 0.38);
+        ctx.lineTo(0, h * 0.38 + innerLen);
+        ctx.closePath();
+        ctx.fill();
+
+        // Twin micro vernier flames on wing pods
+        const podLen = h * 0.18 * flicker;
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.34, h * 0.35);
+        ctx.lineTo(-w * 0.27, h * 0.35);
+        ctx.lineTo(-w * 0.305, h * 0.35 + podLen);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(w * 0.27, h * 0.35);
+        ctx.lineTo(w * 0.34, h * 0.35);
+        ctx.lineTo(w * 0.305, h * 0.35 + podLen);
         ctx.closePath();
         ctx.fill();
       }
 
-      // Thruster nozzle trapezoid
-      ctx.fillStyle = "#2A2A3A";
+      // Main nozzle block (dark titanium)
+      ctx.fillStyle = "#27272A";
       ctx.beginPath();
-      ctx.moveTo(-w * 0.18, h * 0.3);
-      ctx.lineTo(w * 0.18, h * 0.3);
-      ctx.lineTo(w * 0.12, h * 0.45);
-      ctx.lineTo(-w * 0.12, h * 0.45);
+      ctx.moveTo(-w * 0.2, h * 0.28);
+      ctx.lineTo(w * 0.2, h * 0.28);
+      ctx.lineTo(w * 0.14, h * 0.41);
+      ctx.lineTo(-w * 0.14, h * 0.41);
       ctx.closePath();
       ctx.fill();
 
-      // Main fuselage
-      const fuselageGrad = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.3);
-      fuselageGrad.addColorStop(0, COLORS.SHIP_BASE);
-      fuselageGrad.addColorStop(0.6, "#B8D4EE");
-      fuselageGrad.addColorStop(1, "#7AAAC8");
-      ctx.fillStyle = fuselageGrad;
+      // Swept delta wings (left + right, layered graphite & white leading edges)
+      ctx.fillStyle = "#D4D4D8";
+      // Left main wing
       ctx.beginPath();
-      ctx.moveTo(0, -h * 0.5);
-      ctx.lineTo(w * 0.28, -h * 0.1);
-      ctx.lineTo(w * 0.22, h * 0.3);
-      ctx.lineTo(-w * 0.22, h * 0.3);
-      ctx.lineTo(-w * 0.28, -h * 0.1);
+      ctx.moveTo(-w * 0.18, -h * 0.08);
+      ctx.lineTo(-w * 0.72, h * 0.26);
+      ctx.lineTo(-w * 0.62, h * 0.34);
+      ctx.lineTo(-w * 0.18, h * 0.26);
+      ctx.closePath();
+      ctx.fill();
+      // Right main wing
+      ctx.beginPath();
+      ctx.moveTo(w * 0.18, -h * 0.08);
+      ctx.lineTo(w * 0.72, h * 0.26);
+      ctx.lineTo(w * 0.62, h * 0.34);
+      ctx.lineTo(w * 0.18, h * 0.26);
       ctx.closePath();
       ctx.fill();
 
-      // Left wing
-      ctx.fillStyle = "#8BBEDD";
+      // Wing dark stabilizer accents
+      ctx.fillStyle = "#27272A";
       ctx.beginPath();
-      ctx.moveTo(-w * 0.28, -h * 0.1);
-      ctx.lineTo(-w * 0.6, h * 0.25);
-      ctx.lineTo(-w * 0.22, h * 0.3);
+      ctx.moveTo(-w * 0.22, h * 0.04);
+      ctx.lineTo(-w * 0.56, h * 0.25);
+      ctx.lineTo(-w * 0.44, h * 0.28);
+      ctx.lineTo(-w * 0.2, h * 0.2);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = COLORS.SHIP_WING_ACCENT;
-      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(-w * 0.28, -h * 0.1);
-      ctx.lineTo(-w * 0.6, h * 0.25);
+      ctx.moveTo(w * 0.22, h * 0.04);
+      ctx.lineTo(w * 0.56, h * 0.25);
+      ctx.lineTo(w * 0.44, h * 0.28);
+      ctx.lineTo(w * 0.2, h * 0.2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Wingtip navigation dots (crisp red port / emerald starboard)
+      ctx.fillStyle = "#F87171";
+      ctx.beginPath();
+      ctx.arc(-w * 0.66, h * 0.28, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#34D399";
+      ctx.beginPath();
+      ctx.arc(w * 0.66, h * 0.28, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wing booster pods
+      ctx.fillStyle = "#52525B";
+      ctx.fillRect(-w * 0.36, h * 0.1, w * 0.11, h * 0.25);
+      ctx.fillRect(w * 0.25, h * 0.1, w * 0.11, h * 0.25);
+
+      // Sharp matte-white fuselage body
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.moveTo(0, -h * 0.56); // needle nose
+      ctx.quadraticCurveTo(w * 0.22, -h * 0.26, w * 0.22, h * 0.28);
+      ctx.lineTo(-w * 0.22, h * 0.28);
+      ctx.quadraticCurveTo(-w * 0.22, -h * 0.26, 0, -h * 0.56);
+      ctx.closePath();
+      ctx.fill();
+
+      // Right-side fuselage shading for crisp 3D aerospace volume
+      ctx.fillStyle = "rgba(0,0,0,0.16)";
+      ctx.beginPath();
+      ctx.moveTo(0, -h * 0.56);
+      ctx.quadraticCurveTo(w * 0.22, -h * 0.26, w * 0.22, h * 0.28);
+      ctx.lineTo(0, h * 0.28);
+      ctx.closePath();
+      ctx.fill();
+
+      // Graphite nose cone tip
+      ctx.fillStyle = "#18181B";
+      ctx.beginPath();
+      ctx.moveTo(0, -h * 0.56);
+      ctx.lineTo(w * 0.085, -h * 0.36);
+      ctx.lineTo(-w * 0.085, -h * 0.36);
+      ctx.closePath();
+      ctx.fill();
+
+      // Centerline dorsal spine
+      ctx.strokeStyle = "rgba(24,24,27,0.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, -h * 0.02);
+      ctx.lineTo(0, h * 0.28);
       ctx.stroke();
 
-      // Right wing
-      ctx.fillStyle = "#8BBEDD";
+      // Obsidian cockpit canopy
+      ctx.fillStyle = "#09090B";
       ctx.beginPath();
-      ctx.moveTo(w * 0.28, -h * 0.1);
-      ctx.lineTo(w * 0.6, h * 0.25);
-      ctx.lineTo(w * 0.22, h * 0.3);
-      ctx.closePath();
+      ctx.ellipse(0, -h * 0.14, w * 0.125, h * 0.16, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = COLORS.SHIP_WING_ACCENT;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(w * 0.28, -h * 0.1);
-      ctx.lineTo(w * 0.6, h * 0.25);
+      ctx.strokeStyle = "#71717A";
+      ctx.lineWidth = 0.8;
       ctx.stroke();
 
-      // Cockpit dome
-      const cockpitGrad = ctx.createRadialGradient(
-        -w * 0.05,
-        -h * 0.25,
-        0,
-        0,
-        -h * 0.2,
-        w * 0.22,
-      );
-      cockpitGrad.addColorStop(0, "#3A6A9C");
-      cockpitGrad.addColorStop(1, COLORS.SHIP_COCKPIT);
-      ctx.fillStyle = cockpitGrad;
+      // Crisp canopy specular glint
+      ctx.strokeStyle = "rgba(255,255,255,0.75)";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(0, -h * 0.2, w * 0.22, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(-w * 0.02, -h * 0.18, w * 0.06, Math.PI * 0.9, Math.PI * 1.45);
+      ctx.stroke();
 
-      // Shield visual  pulsing hexagonal outline
+      // Shield visual — crisp geometric hexagonal ring
       if (activePowerUp === "shield") {
         const pulse = Math.sin(now * 0.005);
-        ctx.globalAlpha = 0.6 + pulse * 0.3;
+        ctx.globalAlpha = 0.7 + pulse * 0.25;
         ctx.strokeStyle = COLORS.SHIELD;
         ctx.lineWidth = 2;
-        ctx.shadowBlur = 15;
-        ctx.shadowColor = COLORS.SHIELD;
         ctx.beginPath();
         for (let i = 0; i < 6; i++) {
           const angle = (i / 6) * Math.PI * 2 - Math.PI / 6;
-          const r = w * 1.1;
+          const r = w * 0.92;
           if (i === 0) ctx.moveTo(Math.cos(angle) * r, Math.sin(angle) * r);
           else ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
         }
         ctx.closePath();
         ctx.stroke();
-        ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
       }
 
-      // Invincibility  rainbow hue-rotating outline
+      // Invincibility — crisp rotating dashed ring
       if (activePowerUp === "invincible") {
-        const hue = (now * 0.1) % 360;
-        ctx.strokeStyle = hslToRgba(hue, 100, 60, 0.9);
-        ctx.lineWidth = 2.5;
-        ctx.shadowBlur = 20;
-        ctx.shadowColor = hslToRgba(hue, 100, 60, 1);
+        ctx.save();
+        ctx.rotate(now * 0.003);
+        ctx.strokeStyle = COLORS.INVINCIBLE;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
         ctx.beginPath();
-        ctx.arc(0, 0, w * 0.9, 0, Math.PI * 2);
+        ctx.arc(0, 0, w * 0.88, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.shadowBlur = 0;
+        ctx.setLineDash([]);
+        ctx.restore();
       }
 
       ctx.restore();
@@ -286,8 +344,6 @@ export default function GameCanvas({
 
         ctx.save();
         if (star.layer === 2) {
-          ctx.shadowBlur = 6;
-          ctx.shadowColor = "rgba(255,255,255,0.8)";
           if (warpActive && gameState === "playing") {
             // Motion-blur trail for large stars at warp speed
             ctx.globalAlpha = 0.3;
@@ -325,8 +381,6 @@ export default function GameCanvas({
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.fillStyle = p.color;
-        ctx.shadowBlur = GAME_CONFIG.PARTICLES.GLOW_INTENSITY * alpha;
-        ctx.shadowColor = p.color;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
@@ -337,7 +391,7 @@ export default function GameCanvas({
     [particlesRef],
   );
 
-  // ─── Draw: Asteroid ───────────────────────────────────────────────────────────
+  // ─── Draw: Asteroid (Faceted Slate Rock with Craters) ─────────────────────────
   const drawAsteroid = useCallback(
     (
       ctx: CanvasRenderingContext2D,
@@ -353,12 +407,20 @@ export default function GameCanvas({
       ctx.translate(o.x, o.y);
       ctx.rotate(o.rotation);
 
-      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, o.size);
-      grad.addColorStop(0, COLORS.ASTEROID_CENTER);
-      grad.addColorStop(1, COLORS.ASTEROID_EDGE);
+      const grad = ctx.createRadialGradient(
+        -o.size * 0.25,
+        -o.size * 0.25,
+        o.size * 0.1,
+        0,
+        0,
+        o.size * 1.1,
+      );
+      grad.addColorStop(0, "#71717A");
+      grad.addColorStop(0.6, "#3F3F46");
+      grad.addColorStop(1, "#18181B");
       ctx.fillStyle = grad;
-      ctx.strokeStyle = COLORS.ASTEROID_STROKE;
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 1.2;
 
       ctx.beginPath();
       ctx.moveTo(o.shape[0].x, o.shape[0].y);
@@ -368,14 +430,20 @@ export default function GameCanvas({
       ctx.fill();
       ctx.stroke();
 
-      // Top-left highlight to simulate lighting
-      ctx.save();
-      ctx.globalAlpha = 0.3;
-      ctx.fillStyle = "#D4A843";
+      // Subtle inner crater facets
+      ctx.fillStyle = "rgba(0,0,0,0.32)";
       ctx.beginPath();
-      ctx.arc(-o.size * 0.25, -o.size * 0.25, o.size * 0.35, 0, Math.PI * 2);
+      ctx.arc(o.size * 0.18, o.size * 0.12, o.size * 0.22, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(-o.size * 0.22, o.size * 0.18, o.size * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Top-left rim highlight
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      ctx.beginPath();
+      ctx.arc(-o.size * 0.24, -o.size * 0.26, o.size * 0.2, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.restore();
     },
@@ -459,8 +527,6 @@ export default function GameCanvas({
       const floatY = b.y + Math.sin(now * 0.003 + b.phaseOffset) * 4;
 
       ctx.save();
-      ctx.shadowBlur = 20;
-      ctx.shadowColor = COLORS.ORB_GLOW;
 
       const grad = ctx.createRadialGradient(
         b.x - b.size * 0.3,
@@ -525,8 +591,6 @@ export default function GameCanvas({
 
       ctx.save();
       ctx.translate(p.x, floatY);
-      ctx.shadowBlur = 25;
-      ctx.shadowColor = color;
 
       if (p.type === "shield") {
         // Shield bezier outline
@@ -579,25 +643,24 @@ export default function GameCanvas({
       }
 
       // Label below
-      ctx.shadowBlur = 0;
       ctx.fillStyle = color;
-      ctx.font = "10px monospace";
+      ctx.font = "500 10px 'Open Sans', system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       const label =
         p.type === "shield"
-          ? "SHIELD"
+          ? "Shield"
           : p.type === "slowmo"
-            ? "SLOW"
-            : "INVINCIBLE";
-      ctx.fillText(label, 0, s + 4);
+            ? "Slow"
+            : "Invincible";
+      ctx.fillText(label, 0, s + 5);
 
       ctx.restore();
     },
     [],
   );
 
-  // ─── Draw: HUD ────────────────────────────────────────────────────────────────
+  // ─── Draw: HUD (Minimal B&W Instrument Cluster) ───────────────────────────────
   const drawUI = useCallback(
     (
       ctx: CanvasRenderingContext2D,
@@ -615,43 +678,39 @@ export default function GameCanvas({
         difficultyJustChanged,
       } = statsRef.current;
       const isMobile = canvas.width < 640;
-      const scoreSize = isMobile ? 16 : 22;
-      const subSize = isMobile ? 11 : 15;
+      const pad = isMobile ? 12 : 18;
       const now = Date.now();
+      const displayFont = "'Google Sans', system-ui, sans-serif";
+      const uiFont = "'Open Sans', system-ui, sans-serif";
+
+      // Subtle side edge altitude ticks for precision flight feel
+      if (!isMobile) {
+        ctx.save();
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        const tickOffset = (now * 0.04) % 40;
+        for (let y = tickOffset; y < canvas.height; y += 40) {
+          ctx.fillRect(6, y, 4, 1);
+          ctx.fillRect(canvas.width - 10, y, 4, 1);
+        }
+        ctx.restore();
+      }
 
       // Score pulse animation
       if (score !== lastScoreRef.current) {
         lastScoreRef.current = score;
-        scorePulseRef.current = { scale: 1.2, active: true, start: now };
+        scorePulseRef.current = { scale: 1.12, active: true, start: now };
       }
       let scoreScale = 1;
       if (scorePulseRef.current.active) {
         const elapsed = now - scorePulseRef.current.start;
         if (elapsed < 150) {
-          scoreScale = 1.2 - (elapsed / 150) * 0.2;
+          scoreScale = 1.12 - (elapsed / 150) * 0.12;
         } else {
           scorePulseRef.current.active = false;
           scoreScale = 1;
         }
       }
 
-      // Score
-      ctx.save();
-      ctx.translate(15 + (scoreSize * 6) / 2, isMobile ? 30 : 40);
-      ctx.scale(scoreScale, scoreScale);
-      ctx.font = `bold ${scoreSize}px 'Courier New', monospace`;
-      ctx.textAlign = "left";
-      ctx.fillStyle = "rgba(255,255,255,0.95)";
-      ctx.fillText(`SCORE: ${formatScore(score)}`, -(scoreSize * 6) / 2, 0);
-      ctx.restore();
-
-      // High score
-      ctx.font = `bold ${subSize}px 'Courier New', monospace`;
-      ctx.textAlign = "left";
-      ctx.fillStyle = "rgba(255,255,255,0.7)";
-      ctx.fillText(`HIGH: ${formatScore(highScore)}`, 15, isMobile ? 50 : 65);
-
-      // Difficulty label  color coded
       const diffColors: Record<string, string> = {
         easy: COLORS.DIFFICULTY_EASY,
         medium: COLORS.DIFFICULTY_MEDIUM,
@@ -659,18 +718,58 @@ export default function GameCanvas({
         insane: COLORS.DIFFICULTY_INSANE,
       };
       const diffColor = diffColors[difficulty] ?? COLORS.DIFFICULTY_EASY;
-      ctx.font = `bold ${subSize}px 'Courier New', monospace`;
-      ctx.fillStyle = diffColor;
+      const diffLabel =
+        difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+
+      // Top-left Score card (minimal translucent dark pill)
+      const cardW = isMobile ? 116 : 148;
+      const cardH = isMobile ? 48 : 58;
+      ctx.save();
+      ctx.fillStyle = "rgba(10,10,10,0.72)";
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, cardW, cardH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Score number
+      ctx.save();
+      ctx.translate(pad + 12, pad + (isMobile ? 25 : 30));
+      ctx.scale(scoreScale, scoreScale);
+      ctx.font = `500 ${isMobile ? 20 : 26}px ${displayFont}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText(score.toLocaleString(), 0, 0);
+      ctx.restore();
+
+      // Best + tier indicator row
+      ctx.font = `400 ${isMobile ? 10 : 11}px ${uiFont}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.fillText(`Best ${highScore.toLocaleString()}`, pad + 12, pad + (isMobile ? 39 : 46));
+
+      // Tier dot & label on right side of card
       if (
         difficultyJustChanged &&
         timersRef.current.difficultyFlashEnd > timestamp
       ) {
         ctx.globalAlpha = 0.5 + Math.sin(now * 0.02) * 0.5;
       }
-      ctx.fillText(difficulty.toUpperCase(), 15, isMobile ? 68 : 85);
+      ctx.fillStyle = diffColor;
+      ctx.beginPath();
+      ctx.arc(pad + cardW - 14, pad + (isMobile ? 18 : 22), 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = `500 ${isMobile ? 9 : 10}px ${uiFont}`;
+      ctx.textAlign = "right";
+      ctx.fillStyle = "rgba(255,255,255,0.72)";
+      ctx.fillText(diffLabel, pad + cardW - 22, pad + (isMobile ? 18 : 22));
       ctx.globalAlpha = 1;
+      ctx.restore();
 
-      // Difficulty progress bar at top of canvas
+      // Subtle difficulty progress hairline along bottom edge of card
       const nextThreshold =
         difficulty === "easy"
           ? GAME_CONFIG.DIFFICULTY.MEDIUM_THRESHOLD
@@ -689,57 +788,76 @@ export default function GameCanvas({
               : GAME_CONFIG.DIFFICULTY.INSANE_THRESHOLD;
       if (nextThreshold !== null) {
         const progress = Math.min(
-          (score - prevThreshold) / (nextThreshold - prevThreshold),
+          Math.max((score - prevThreshold) / (nextThreshold - prevThreshold), 0),
           1,
         );
-        ctx.fillStyle = "rgba(255,255,255,0.1)";
-        ctx.fillRect(0, 0, canvas.width, 3);
         ctx.fillStyle = diffColor;
-        ctx.fillRect(0, 0, canvas.width * progress, 3);
+        ctx.fillRect(pad + 10, pad + cardH - 2, (cardW - 20) * progress, 2);
       }
 
-      // Combo
+      // Top-right Combo badge
       if (combo > 0) {
-        ctx.font = `bold ${isMobile ? 16 : 22}px 'Courier New', monospace`;
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#00FF88";
+        const comboW = isMobile ? 88 : 108;
+        const comboH = isMobile ? 32 : 36;
+        const cx = canvas.width - pad - comboW;
+        ctx.save();
+        ctx.fillStyle = "rgba(10,10,10,0.72)";
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(cx, pad, comboW, comboH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = `500 ${isMobile ? 11 : 12}px ${uiFont}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#FFFFFF";
         ctx.fillText(
-          `COMBO x${comboMultiplier.toFixed(1)}`,
-          canvas.width - 15,
-          isMobile ? 30 : 40,
+          `Combo ${comboMultiplier.toFixed(1)}×`,
+          cx + comboW / 2,
+          pad + comboH / 2,
         );
+        ctx.restore();
       }
 
-      // Power-up bar
+      // Top-center active power-up bar
       if (activePowerUp && powerUpTimeLeft > 0) {
-        const barW = isMobile ? 140 : 190;
-        const barH = isMobile ? 14 : 18;
+        const barW = isMobile ? 132 : 176;
+        const barH = 6;
         const bx = canvas.width / 2 - barW / 2;
-        const by = isMobile ? 12 : 16;
+        const by = pad + 18;
         const puColor =
           activePowerUp === "shield"
             ? COLORS.SHIELD
             : activePowerUp === "slowmo"
               ? COLORS.SLOW_MO
               : COLORS.INVINCIBLE;
+        const puLabel =
+          activePowerUp === "shield"
+            ? "Shield"
+            : activePowerUp === "slowmo"
+              ? "Slow motion"
+              : "Invincible";
         const progress = powerUpTimeLeft / GAME_CONFIG.POWER_UPS.DURATION;
 
-        ctx.fillStyle = "rgba(0,0,0,0.5)";
-        ctx.fillRect(bx, by, barW, barH);
-        ctx.fillStyle = puColor;
-        ctx.fillRect(bx, by, barW * progress, barH);
-        ctx.strokeStyle = "rgba(255,255,255,0.5)";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(bx, by, barW, barH);
-
-        ctx.font = `bold ${isMobile ? 9 : 11}px 'Courier New', monospace`;
+        ctx.save();
+        ctx.font = `500 11px ${uiFont}`;
         ctx.textAlign = "center";
-        ctx.fillStyle = "white";
-        ctx.fillText(
-          activePowerUp.toUpperCase(),
-          canvas.width / 2,
-          by + barH + 12,
-        );
+        ctx.textBaseline = "bottom";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(puLabel, canvas.width / 2, by - 4);
+
+        ctx.fillStyle = "rgba(255,255,255,0.14)";
+        ctx.beginPath();
+        ctx.roundRect(bx, by, barW, barH, 3);
+        ctx.fill();
+
+        ctx.fillStyle = puColor;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, barW * progress, barH, 3);
+        ctx.fill();
+        ctx.restore();
       }
     },
     [statsRef, timersRef],
@@ -767,10 +885,10 @@ export default function GameCanvas({
     drawStars(ctx, canvas);
     drawPlayer(ctx);
 
-    ctx.fillStyle = "rgba(0,0,0,0.7)";
+    ctx.fillStyle = "rgba(0,0,0,0.72)";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "white";
-    ctx.font = `bold ${canvas.width / 8}px 'Courier New', monospace`;
+    ctx.font = `500 ${Math.round(canvas.width / 9)}px 'Google Sans', system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
@@ -779,7 +897,7 @@ export default function GameCanvas({
       const t = setTimeout(() => setCountdown((p) => p - 1), 1000);
       return () => clearTimeout(t);
     } else {
-      ctx.fillText("GO!", canvas.width / 2, canvas.height / 2);
+      ctx.fillText("Launch", canvas.width / 2, canvas.height / 2);
       const t = setTimeout(
         () => setGameState("playing"),
         GAME_CONFIG.COUNTDOWN.GO_DURATION,
@@ -793,7 +911,6 @@ export default function GameCanvas({
     const handleVisibilityChange = () => {
       if (document.hidden && gameState === "playing" && !paused) {
         onPauseToggle?.();
-        audioManager.stopThruster();
       }
     };
 
@@ -810,7 +927,6 @@ export default function GameCanvas({
     if (!ctx) return;
 
     audioManager.resumeContext();
-    audioManager.startThruster();
 
     const gameLoop = (timestamp: number) => {
       if (paused) {
@@ -829,19 +945,19 @@ export default function GameCanvas({
         ctx.restore();
         drawUI(ctx, canvas, timestamp);
 
-        ctx.fillStyle = "rgba(0,0,0,0.65)";
+        ctx.fillStyle = "rgba(0,0,0,0.72)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "white";
-        ctx.font = `bold 42px 'Courier New', monospace`;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = `500 36px 'Google Sans', system-ui, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2);
-        ctx.font = `20px 'Courier New', monospace`;
-        ctx.fillStyle = "rgba(255,255,255,0.7)";
+        ctx.fillText("Paused", canvas.width / 2, canvas.height / 2 - 12);
+        ctx.font = `400 14px 'Open Sans', system-ui, sans-serif`;
+        ctx.fillStyle = "rgba(255,255,255,0.6)";
         ctx.fillText(
           "Press Space or click Resume",
           canvas.width / 2,
-          canvas.height / 2 + 48,
+          canvas.height / 2 + 24,
         );
 
         animationFrameId.current = requestAnimationFrame(gameLoop);
@@ -1127,13 +1243,13 @@ export default function GameCanvas({
           statsRef.current.score >= GAME_CONFIG.ACHIEVEMENTS.LEGEND &&
           storage.addAchievement("Legend")
         ) {
-          setShowAchievement("Legend: 500+ Score!");
+          setShowAchievement("Legend · 500+ score");
           setTimeout(() => setShowAchievement(null), 3000);
         } else if (
           statsRef.current.score >= GAME_CONFIG.ACHIEVEMENTS.SURVIVOR &&
           storage.addAchievement("Survivor")
         ) {
-          setShowAchievement("Survivor: 100+ Score!");
+          setShowAchievement("Survivor · 100+ score");
           setTimeout(() => setShowAchievement(null), 3000);
         }
         return false;
@@ -1217,8 +1333,6 @@ export default function GameCanvas({
           ctx.globalAlpha = 1;
           ctx.strokeStyle = "#FF2222";
           ctx.lineWidth = GAME_CONFIG.LASER.LINE_WIDTH;
-          ctx.shadowBlur = 15;
-          ctx.shadowColor = "#FF0000";
           ctx.setLineDash([]);
         }
         ctx.beginPath();
@@ -1236,22 +1350,25 @@ export default function GameCanvas({
           ctx.save();
           ctx.translate(o.x, o.y);
           ctx.rotate(o.rotation);
-          const dGrad = ctx.createLinearGradient(
-            -o.size / 2,
-            -o.size / 2,
-            o.size / 2,
-            o.size / 2,
-          );
-          dGrad.addColorStop(0, "#ff6b6b");
-          dGrad.addColorStop(1, "#d32f2f");
-          ctx.fillStyle = dGrad;
-          ctx.shadowBlur = 8;
-          ctx.shadowColor = "rgba(255,107,107,0.6)";
-          ctx.fillRect(-o.size / 2, -o.size / 2, o.size, o.size);
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = "#b71c1c";
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(-o.size / 2, -o.size / 2, o.size, o.size);
+          const s = o.size * 1.15;
+          ctx.fillStyle = "#52525B";
+          ctx.strokeStyle = "rgba(255,255,255,0.35)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.8);
+          ctx.lineTo(s * 0.75, s * 0.55);
+          ctx.lineTo(-s * 0.65, s * 0.45);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Tiny hazard tip
+          ctx.fillStyle = "#F87171";
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.8);
+          ctx.lineTo(s * 0.25, -s * 0.25);
+          ctx.lineTo(-s * 0.22, -s * 0.25);
+          ctx.closePath();
+          ctx.fill();
           ctx.restore();
         }
       });
@@ -1266,15 +1383,28 @@ export default function GameCanvas({
       drawUI(ctx, canvas, timestamp);
 
       if (showAchievement) {
-        ctx.fillStyle = "rgba(0,0,0,0.85)";
-        ctx.fillRect(canvas.width / 2 - 160, 90, 320, 64);
-        ctx.fillStyle = "#FFD700";
-        ctx.font = `bold 18px 'Courier New', monospace`;
+        const toastW = 280;
+        const toastH = 58;
+        const tx = canvas.width / 2 - toastW / 2;
+        const ty = 78;
+        ctx.save();
+        ctx.fillStyle = "rgba(10,10,10,0.9)";
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(tx, ty, toastW, toastH, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#FBBF24";
+        ctx.font = "500 11px 'Open Sans', system-ui, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("ACHIEVEMENT UNLOCKED", canvas.width / 2, 118);
-        ctx.font = `14px 'Courier New', monospace`;
-        ctx.fillStyle = "white";
-        ctx.fillText(showAchievement, canvas.width / 2, 140);
+        ctx.textBaseline = "middle";
+        ctx.fillText("Achievement unlocked", canvas.width / 2, ty + 20);
+        ctx.font = "500 14px 'Google Sans', system-ui, sans-serif";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(showAchievement, canvas.width / 2, ty + 39);
+        ctx.restore();
       }
 
       if (gameState === "playing" || paused) {
@@ -1290,7 +1420,6 @@ export default function GameCanvas({
         GAME_CONFIG.PARTICLES.COLLISION_COUNT,
       );
       audioManager.playSound("collision");
-      audioManager.stopThruster();
       cameraShakeRef.current.intensity = GAME_CONFIG.SCREEN_SHAKE.INTENSITY;
       onCollision();
       setGameState("ended");
@@ -1324,15 +1453,41 @@ export default function GameCanvas({
       }
     };
 
+    const pressedKeys = new Set<string>();
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === "Space" || e.code === "Escape") {
         e.preventDefault();
         onPauseToggle?.();
+        return;
+      }
+      const key = e.key.toLowerCase();
+      if (["arrowleft", "arrowright", "arrowup", "arrowdown", "w", "a", "s", "d"].includes(key)) {
+        e.preventDefault();
+        pressedKeys.add(key);
       }
     };
 
+    const handleKeyUp = (e: KeyboardEvent) => {
+      pressedKeys.delete(e.key.toLowerCase());
+    };
+
+    const handleWindowBlur = () => {
+      pressedKeys.clear();
+    };
+
+    const keyMoveTimer = window.setInterval(() => {
+      if (paused || pressedKeys.size === 0) return;
+      if (pressedKeys.has("arrowleft") || pressedKeys.has("a")) movePlayer("left", canvas.width, canvas.height);
+      if (pressedKeys.has("arrowright") || pressedKeys.has("d")) movePlayer("right", canvas.width, canvas.height);
+      if (pressedKeys.has("arrowup") || pressedKeys.has("w")) movePlayer("up", canvas.width, canvas.height);
+      if (pressedKeys.has("arrowdown") || pressedKeys.has("s")) movePlayer("down", canvas.width, canvas.height);
+    }, 16);
+
     window.addEventListener("resize", handleResize);
     window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keyup", handleKeyUp);
+    window.addEventListener("blur", handleWindowBlur);
     canvas.addEventListener("mousemove", handleMouseMove);
     canvas.addEventListener("touchmove", handleTouchMove, { passive: false });
     canvas.addEventListener("touchstart", handleTouchStart, { passive: false });
@@ -1341,12 +1496,14 @@ export default function GameCanvas({
     return () => {
       if (animationFrameId.current)
         cancelAnimationFrame(animationFrameId.current);
+      window.clearInterval(keyMoveTimer);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+      window.removeEventListener("blur", handleWindowBlur);
       canvas.removeEventListener("mousemove", handleMouseMove);
       canvas.removeEventListener("touchmove", handleTouchMove);
       canvas.removeEventListener("touchstart", handleTouchStart);
-      audioManager.stopThruster();
     };
   }, [
     gameState,
@@ -1361,6 +1518,7 @@ export default function GameCanvas({
     spawnLaser,
     spawnSpeedZone,
     createParticles,
+    movePlayer,
     updateDifficulty,
     checkNearMiss,
     drawStars,
@@ -1382,7 +1540,7 @@ export default function GameCanvas({
 
   return (
     <div className="flex flex-col items-center gap-2 sm:gap-4 w-full h-full animate-fade-in">
-      <div className="w-full h-full max-w-4xl aspect-[4/3] sm:aspect-video bg-black rounded-xl shadow-2xl shadow-primary/20 border-2 border-border/50 overflow-hidden relative">
+      <div className="w-full max-w-4xl aspect-[4/4] sm:aspect-video max-h-[58dvh] sm:max-h-none bg-black rounded-xl border border-white/15 overflow-hidden relative">
         <canvas
           ref={canvasRef}
           className="w-full h-full touch-none select-none"

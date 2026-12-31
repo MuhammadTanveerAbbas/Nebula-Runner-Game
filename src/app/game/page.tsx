@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import GameCanvas from "@/components/GameCanvas";
 import MobileControls from "@/components/MobileControls";
 import Settings from "@/components/Settings";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { cn } from "@/lib/utils";
-import { Pause, Play, HomeIcon } from "lucide-react";
+import { Pause, Play, HomeIcon, Settings as SettingsIcon } from "lucide-react";
 import type { MoveDirection } from "@/lib/game/types";
 
 export default function GamePage() {
@@ -40,119 +40,129 @@ export default function GamePage() {
     );
   }, []);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isSettingsOpen) {
+        if (e.key === "Escape") setIsSettingsOpen(false);
+        return;
+      }
+      if (e.key === "Escape" || e.key === "p" || e.key === "P") {
+        e.preventDefault();
+        setIsPaused((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isSettingsOpen]);
+
   return (
     <ErrorBoundary>
-      <div className="flex flex-col min-h-screen bg-black">
+      <div className="flex flex-col min-h-[100dvh] bg-black text-white overflow-x-clip">
         <Settings
           isOpen={isSettingsOpen}
           onClose={() => setIsSettingsOpen(false)}
         />
+
+        {/* Mobile top bar (in flow so it never clips or overlaps the canvas) */}
+        <header className="sm:hidden w-full flex items-center justify-between px-3 pt-3 pb-2 flex-shrink-0">
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setIsPaused((p) => !p)}
+              className="h-9 px-3 rounded-lg bg-neutral-950 flex items-center gap-1.5 text-white border border-white/15 text-xs font-medium"
+              aria-label={isPaused ? "Resume" : "Pause"}
+            >
+              {isPaused ? (
+                <Play size={14} className="text-emerald-400" strokeWidth={1.5} />
+              ) : (
+                <Pause size={14} className="text-amber-400" strokeWidth={1.5} />
+              )}
+              <span>{isPaused ? "Resume" : "Pause"}</span>
+            </button>
+            <button
+              onClick={handleHome}
+              className="w-9 h-9 rounded-lg bg-neutral-950 flex items-center justify-center text-white border border-white/15"
+              aria-label="Home"
+            >
+              <HomeIcon size={15} className="text-blue-400" strokeWidth={1.5} />
+            </button>
+          </div>
+          <button
+            onClick={() => setIsSettingsOpen(true)}
+            className="w-9 h-9 rounded-lg bg-neutral-950 flex items-center justify-center text-white border border-white/15"
+            aria-label="Settings"
+          >
+            <SettingsIcon size={15} className="text-neutral-300" strokeWidth={1.5} />
+          </button>
+        </header>
+
         <main
           className={cn(
-            "flex flex-1 flex-col items-center justify-center text-foreground p-2 sm:p-4 pt-4",
+            "flex flex-1 flex-col items-center justify-between sm:justify-center p-3 pt-1 sm:p-4 sm:pt-6 gap-3 sm:gap-4",
             isShaking && "animate-shake",
           )}
         >
-          <div className="w-full flex flex-col items-center justify-center gap-4 sm:gap-6 text-center">
-            <GameCanvas
-              onEndGame={handleEndGame}
-              onCollision={handleCollision}
-              paused={isPaused}
-              onPauseToggle={() => setIsPaused((p) => !p)}
-            />
+          <div className="w-full flex flex-col items-center justify-center gap-4 text-center flex-1 sm:flex-initial">
+            <div className="w-full flex justify-center">
+              <GameCanvas
+                onEndGame={handleEndGame}
+                onCollision={handleCollision}
+                paused={isPaused}
+                onPauseToggle={() => setIsPaused((p) => !p)}
+              />
+            </div>
 
-            {/* Desktop controls */}
-            <div className="hidden sm:flex items-center justify-center gap-4 mt-4">
+            {/* Desktop action bar */}
+            <div className="hidden sm:flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-white/10 bg-neutral-950">
               <button
                 onClick={() => setIsPaused((p) => !p)}
-                className="px-4 py-2 bg-black/70 hover:bg-black/90 text-white rounded-lg border border-border/60 shadow-lg transition-all font-medium flex items-center gap-2"
+                className="px-4 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white border border-white/10 transition-colors text-xs font-medium flex items-center gap-2"
                 aria-label={isPaused ? "Resume" : "Pause"}
               >
-                {isPaused ? <Play size={16} /> : <Pause size={16} />}
+                {isPaused ? (
+                  <Play size={14} className="text-emerald-400" strokeWidth={1.5} />
+                ) : (
+                  <Pause size={14} className="text-amber-400" strokeWidth={1.5} />
+                )}
                 <span>{isPaused ? "Resume" : "Pause"}</span>
               </button>
               <button
                 onClick={handleHome}
-                className="px-4 py-2 bg-black/70 hover:bg-black/90 text-white rounded-lg border border-border/60 shadow-lg transition-all font-medium flex items-center gap-2"
+                className="px-4 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white border border-white/10 transition-colors text-xs font-medium flex items-center gap-2"
                 aria-label="Home"
               >
-                <HomeIcon size={16} />
+                <HomeIcon size={14} className="text-blue-400" strokeWidth={1.5} />
                 <span>Home</span>
               </button>
               <button
                 onClick={() => setIsSettingsOpen(true)}
-                className="px-4 py-2 bg-black/70 hover:bg-black/90 text-white rounded-lg border border-border/60 shadow-lg transition-all font-medium flex items-center gap-2"
+                className="px-4 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white border border-white/10 transition-colors text-xs font-medium flex items-center gap-2"
                 aria-label="Settings"
               >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                </svg>
+                <SettingsIcon size={14} className="text-neutral-300" strokeWidth={1.5} />
                 <span>Settings</span>
               </button>
-            </div>
-
-            {/* Mobile top controls */}
-            <div className="sm:hidden fixed top-4 left-4 z-50 flex gap-2">
-              <button
-                onClick={() => setIsPaused((p) => !p)}
-                className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white border border-white/20"
-                aria-label={isPaused ? "Resume" : "Pause"}
-              >
-                {isPaused ? <Play size={16} /> : <Pause size={16} />}
-              </button>
-              <button
-                onClick={handleHome}
-                className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white border border-white/20"
-                aria-label="Home"
-              >
-                <HomeIcon size={16} />
-              </button>
-              <button
-                onClick={() => setIsSettingsOpen(true)}
-                className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white border border-white/20"
-                aria-label="Settings"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                </svg>
-              </button>
+              <div className="hidden md:flex items-center gap-2 pl-3 pr-2 ml-1 border-l border-white/10 text-xs text-neutral-500">
+                <span>Move</span>
+                <kbd className="px-1.5 py-0.5 rounded bg-neutral-900 border border-white/10 text-[11px] text-neutral-300">
+                  Mouse
+                </kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-neutral-900 border border-white/10 text-[11px] text-neutral-300">
+                  WASD
+                </kbd>
+                <span className="text-neutral-700">·</span>
+                <span>Pause</span>
+                <kbd className="px-1.5 py-0.5 rounded bg-neutral-900 border border-white/10 text-[11px] text-neutral-300">
+                  P
+                </kbd>
+              </div>
             </div>
           </div>
-        </main>
 
-        <MobileControls onMove={handleMobileMove} isGameActive={!isPaused} />
+          {/* Mobile D-pad docked cleanly below the canvas — never overlaps gameplay */}
+          <div className="sm:hidden w-full flex justify-center pb-3 flex-shrink-0">
+            <MobileControls onMove={handleMobileMove} isGameActive={!isPaused} />
+          </div>
+        </main>
       </div>
     </ErrorBoundary>
   );

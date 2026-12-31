@@ -11,10 +11,9 @@ interface MobileControlsProps {
 }
 
 const btnBase =
-  "w-[52px] h-[52px] rounded-xl flex items-center justify-center select-none touch-manipulation transition-all duration-75 border";
-const btnIdle = "bg-white/[0.08] border-white/15";
-const btnActive =
-  "bg-[rgba(74,158,255,0.25)] border-[rgba(74,158,255,0.6)] shadow-[0_0_12px_rgba(74,158,255,0.4)]";
+  "w-12 h-12 rounded-xl flex items-center justify-center select-none touch-manipulation transition-colors duration-75 border focus:outline-none focus-visible:ring-1 focus-visible:ring-white/50";
+const btnIdle = "bg-neutral-950 border-white/15 text-white";
+const btnActive = "bg-white text-black border-white";
 
 interface DirButtonProps {
   dir: MoveDirection;
@@ -33,6 +32,7 @@ function DirButton({
 }: DirButtonProps) {
   return (
     <button
+      type="button"
       className={cn(btnBase, pressed.has(dir) ? btnActive : btnIdle)}
       onTouchStart={(e) => {
         e.preventDefault();
@@ -95,7 +95,6 @@ export default function MobileControls({
     });
   }, []);
 
-  // Stop all intervals when game becomes inactive
   useEffect(() => {
     if (!isGameActive) {
       intervalsRef.current.forEach((id) => clearInterval(id));
@@ -105,15 +104,16 @@ export default function MobileControls({
 
   useEffect(() => () => stopAll(), [stopAll]);
 
-  if (!isMobile || !isGameActive) return null;
+  if (!isMobile) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 pointer-events-auto flex flex-col items-end gap-4">
-      {/* D-pad */}
-      <div
-        className="grid grid-cols-3 grid-rows-3 gap-1"
-        style={{ width: 164, height: 164 }}
-      >
+    <div
+      className={cn(
+        "flex flex-col items-center gap-2 transition-opacity",
+        !isGameActive && "opacity-40 pointer-events-none",
+      )}
+    >
+      <div className="grid grid-cols-3 grid-rows-3 gap-1.5">
         <div />
         <DirButton
           dir="up"
@@ -121,7 +121,7 @@ export default function MobileControls({
           onStart={startMove}
           onStop={stopMove}
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="white">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
             <path d="M10 3l7 7H13v7H7v-7H3l7-7z" />
           </svg>
         </DirButton>
@@ -132,18 +132,18 @@ export default function MobileControls({
           onStart={startMove}
           onStop={stopMove}
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="white">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
             <path d="M3 10l7-7v4h7v6h-7v4L3 10z" />
           </svg>
         </DirButton>
-        <div className="w-[52px] h-[52px] rounded-xl bg-white/[0.04] border border-white/10" />
+        <div className="w-12 h-12 rounded-xl bg-neutral-950/60 border border-white/10" />
         <DirButton
           dir="right"
           pressed={pressed}
           onStart={startMove}
           onStop={stopMove}
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="white">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
             <path d="M17 10l-7 7v-4H3V9h7V5l7 5z" />
           </svg>
         </DirButton>
@@ -154,12 +154,15 @@ export default function MobileControls({
           onStart={startMove}
           onStop={stopMove}
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="white">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
             <path d="M10 17l-7-7h4V3h6v7h4l-7 7z" />
           </svg>
         </DirButton>
         <div />
       </div>
+      <span className="text-[11px] text-neutral-500">
+        Drag on screen or use D-pad
+      </span>
     </div>
   );
 }

@@ -114,7 +114,7 @@ function AsteroidField() {
 
 export default function NotFoundScene() {
   return (
-    <div className="relative min-h-screen bg-black overflow-hidden flex items-center justify-center font-[family-name:var(--font-silkscreen)]">
+    <div className="relative min-h-screen bg-black overflow-hidden flex items-center justify-center font-sans">
       <AsteroidField />
 
       {/* Black hole glow behind 404 */}
@@ -181,7 +181,7 @@ export default function NotFoundScene() {
 
         {/* Error code badge */}
         <div className="flex items-center gap-2 px-4 py-2 rounded-full border border-red-500/30 bg-red-500/10 text-red-400 text-xs tracking-widest">
-          <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
+          <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
           ERROR_CODE: SECTOR_NOT_FOUND
         </div>
 

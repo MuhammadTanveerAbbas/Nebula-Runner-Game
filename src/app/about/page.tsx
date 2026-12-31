@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     q: "What is Nebula Runner?",
-    a: "Nebula Runner is an endless space runner you play in the browser. You steer a ship through asteroid fields, collect orbs and power-ups, and try to beat your high score. Each run gets harder as your score climbs through four difficulty tiers: EASY, MEDIUM, HARD and INSANE.",
+    a: "Nebula Runner is an endless space runner you play in the browser. You steer a ship through asteroid fields, collect orbs and power-ups, and try to beat your high score. Each run gets harder as your score climbs through four difficulty tiers: Easy, Medium, Hard, and Insane.",
   },
   {
     q: "Is it free?",
@@ -24,7 +24,7 @@ const faqs = [
   },
   {
     q: "What do I need to play?",
-    a: "Any modern browser on desktop or phone. On desktop you steer with the mouse, on touch screens with your finger or the on-screen D-pad. Space or Escape pauses the game.",
+    a: "Any modern browser on desktop or phone. On desktop you steer with the mouse, WASD, or arrow keys; on touch screens with your finger or the on-screen D-pad. Space, P, or Escape pauses the game.",
   },
   {
     q: "Where is my data stored?",
@@ -64,7 +64,7 @@ export default function AboutPage() {
 
       <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-14 flex flex-col gap-12">
         <section className="flex flex-col gap-4">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-wide">
+          <h1 className="text-3xl sm:text-4xl font-medium font-headline tracking-tight text-white">
             About Nebula Runner
           </h1>
           <p className="text-muted-foreground leading-relaxed">
@@ -83,10 +83,10 @@ export default function AboutPage() {
         </section>
 
         <section className="flex flex-col gap-6">
-          <h2 className="text-2xl font-bold">Questions people ask</h2>
+          <h2 className="text-2xl font-medium font-headline text-white tracking-tight">Questions people ask</h2>
           {faqs.map(({ q, a }) => (
             <div key={q} className="flex flex-col gap-2">
-              <h3 className="font-bold">{q}</h3>
+              <h3 className="font-medium text-white">{q}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {a}
               </p>
@@ -95,7 +95,7 @@ export default function AboutPage() {
         </section>
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-2xl font-bold">Contact</h2>
+          <h2 className="text-2xl font-medium font-headline text-white tracking-tight">Contact</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
             Found a bug or have an idea? Open an issue on GitHub. For
             everything else, reach out on LinkedIn or X.
